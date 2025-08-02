@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>محاسبه مساحت زمین</title>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      direction: rtl;
+      text-align: center;
+      padding: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 18px;
+    }
+    #output {
+      margin-top: 20px;
+      font-size: 20px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1>📍 محاسبه مساحت زمین با GPS</h1>
+  <button onclick="addPoint()">➕ ثبت گوشه زمین</button>
+  <button onclick="calculateArea()">📏 محاسبه مساحت</button>
+  <div id="output">هیچ نقطه‌ای ثبت نشده</div>
+
+  <script>
+    const points = [];
+
+    function addPoint() {
+      if (!navigator.geolocation) {
+        alert("موقعیت‌یاب در مرورگر شما پشتیبانی نمی‌شود");
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        points.push([lng, lat]); // توجه: ترتیب Longitude, Latitude برای turf.js
+        document.getElementById("output").innerText = `✅ ${points.length} نقطه ثبت شد`;
+      }, () => {
+        alert("دریافت موقعیت با خطا مواجه شد.");
+      });
+    }
+
+    function calculateArea() {
+      if (points.length < 3) {
+        alert("حداقل ۳ نقطه لازم است برای محاسبه مساحت");
+        return;
+      }
+
+      // بستن حلقه پلی‌گون
+      const coordinates = [...points, points[0]];
+
+      const polygon = turf.polygon([coordinates]);
+      const area = turf.area(polygon); // مساحت بر حسب متر مربع
+
+      document.getElementById("output").innerText = `✅ مساحت زمین: ${area.toFixed(2)} متر مربع`;
+    }
+  </script>
+</body>
+</html>
